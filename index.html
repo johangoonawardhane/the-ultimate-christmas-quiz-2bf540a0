@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Quiz | NEXUS</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg: #070b19;
+  --panel: #111a2d;
+  --green: #39f5a0;
+  --red: #ff4568;
+  --gold: #ffd76b;
+  --cyan: #50dcff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Outfit, sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at 50% 0%, #263c58 0%, transparent 55%),
+    linear-gradient(145deg,#070b19,#10112b,#071a24);
+  overflow-x: hidden;
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.snow span {
+  position: absolute;
+  top: -30px;
+  color: white;
+  opacity: .65;
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  to { transform: translateY(110vh) rotate(360deg); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: min(900px, 94%);
+  margin: auto;
+  padding: 25px 0 65px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--cyan);
+}
+
+.back {
+  color: #bdc9dc;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.hero-icon {
+  font-size: 75px;
+  filter: drop-shadow(0 0 25px #ffd76b77);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-12px); }
+}
+
+h1 {
+  font-size: clamp(38px,8vw,68px);
+  font-weight: 900;
+  margin: 5px 0;
+  background: linear-gradient(90deg,#fff,#ffd76b,#ff9eaf);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  color: #aabbd2;
+  font-size: 15px;
+}
+
+.panel {
+  background: linear-gradient(145deg,#18253cdd,#10172bdd);
+  border: 1px solid #ffffff19;
+  border-radius: 25px;
+  padding: 28px;
+  box-shadow: 0 20px 70px #0006;
+  backdrop-filter: blur(15px);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 10px;
+  margin-bottom: 23px;
+}
+
+.stat {
+  background: #ffffff09;
+  border: 1px solid #ffffff12;
+  padding: 14px 8px;
+  text-align: center;
+  border-radius: 15px;
+}
+
+.stat small {
+  display: block;
+  color: #91a6c2;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.stat strong {
+  font-size: 23px;
+  color: var(--gold);
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  color: #9db0c9;
+  font-size: 12px;
+  margin-bottom: 9px;
+}
+
+.progress {
+  height: 8px;
+  background: #ffffff12;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg,var(--cyan),var(--green));
+  transition: width .4s;
+  border-radius: 20px;
+}
+
+.difficulty {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.question {
+  font-size: clamp(21px,4vw,30px);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 24px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.answer {
+  padding: 18px;
+  border: 1px solid #ffffff20;
+  border-radius: 15px;
+  background: #ffffff09;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.answer:hover:not(:disabled) {
+  border-color: var(--cyan);
+  background: #50dcff15;
+  transform: translateY(-3px);
+}
+
+.answer:disabled { cursor: default; }
+
+.answer.correct {
+  background: #39f5a022;
+  border: 2px solid var(--green);
+  color: var(--green);
+}
+
+.answer.wrong {
+  background: #ff456822;
+  border: 2px solid var(--red);
+  color: var(--red);
+}
+
+.feedback {
+  display: none;
+  text-align: center;
+  padding: 24px 10px 5px;
+}
+
+.feedback-icon {
+  font-size: 85px;
+  font-weight: 900;
+  line-height: 1.3;
+  animation: pop .45s cubic-bezier(.2,1.8,.4,1);
+}
+
+@keyframes pop {
+  from { transform: scale(.1); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.feedback-title {
+  font-size: 27px;
+  font-weight: 900;
+  margin: 8px;
+}
+
+.feedback-detail { color: #aabbd2; }
+
+.points-earned {
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 900;
+  margin-top: 12px;
+}
+
+.next {
+  width: 100%;
+  padding: 17px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(90deg,#52e6ff,#55f2ae);
+  color: #07121e;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  display: none;
+}
+
+.next:hover { filter: brightness(1.1); }
+
+.streak-message {
+  color: #ffbd54;
+  font-weight: 800;
+  margin-top: 10px;
+}
+
+#startScreen, #resultScreen { text-align: center; }
+
+.start-button {
+  background: linear-gradient(90deg,#ffd76b,#ff9e75);
+  color: #15101a;
+  padding: 17px 35px;
+  border: 0;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.rules {
+  color: #b6c5da;
+  line-height: 2;
+  text-align: left;
+  max-width: 430px;
+  margin: 25px auto;
+  font-size: 14px;
+}
+
+.big-score {
+  font-size: clamp(50px,12vw,85px);
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.result-icon { font-size: 75px; }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.result-box {
+  background: #ffffff0c;
+  padding: 18px;
+  border-radius: 14px;
+}
+
+.result-box strong {
+  display: block;
+  font-size: 25px;
+  color: var(--cyan);
+}
+
+.result-box small { color: #9db0c9; }
+
+.hidden { display: none !important; }
+
+@media(max-width:550px) {
+  .stats { grid-template-columns: 1fr 1fr; }
+  .answers { grid-template-columns: 1fr; }
+  .panel { padding: 19px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="container">
+
+  <div class="topbar">
+    <div class="logo">✦ NEXUS</div>
+    <a href="index.html" class="back">← Back to NEXUS</a>
+  </div>
+
+  <div class="hero">
+    <div class="hero-icon">🎄</div>
+    <h1>CHRISTMAS QUIZ</h1>
+    <div class="subtitle">20 questions. One Christmas champion. How high can you score?</div>
+  </div>
+
+  <div class="panel">
+
+    <div id="startScreen">
+      <div style="font-size:55px">🎅🎁❄️</div>
+      <h2 style="font-size:29px">The Ultimate Christmas Challenge</h2>
+      <p style="color:#aabbd2;line-height:1.8">
+        Test your Christmas knowledge, race against the clock,
+        build incredible streaks and become the ultimate champion.
+      </p>
+
+      <div class="rules">
+        ⚡ Faster answers earn more points<br>
+        🔥 Correct streaks earn bonus points<br>
+        ❌ Wrong answers earn zero points<br>
+        🟢 Big green tick for correct answers<br>
+        🔴 Big red cross for incorrect answers<br>
+        🏆 Your score updates after every question
+      </div>
+
+      <button class="start-button" onclick="startQuiz()">START THE CHALLENGE →</button>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+
+      <div class="stats">
+        <div class="stat"><small>SCORE</small><strong id="score">0</strong></div>
+        <div class="stat"><small>STREAK</small><strong id="streak">0 🔥</strong></div>
+        <div class="stat"><small>BEST STREAK</small><strong id="best">0</strong></div>
+        <div class="stat"><small>TIME LEFT</small><strong id="timer">15</strong></div>
+      </div>
+
+      <div class="progress-info">
+        <span id="questionNumber">QUESTION 1 / 20</span>
+        <span id="accuracy">ACCURACY: 100%</span>
+      </div>
+
+      <div class="progress">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+
+      <div class="difficulty" id="difficulty">EASY</div>
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback">
+        <div class="feedback-icon" id="feedbackIcon"></div>
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-detail" id="feedbackDetail"></div>
+        <div class="points-earned" id="pointsEarned"></div>
+        <div class="streak-message" id="streakMessage"></div>
+      </div>
+
+      <button class="next" id="nextButton" onclick="nextQuestion()">NEXT QUESTION →</button>
+
+    </div>
+
+    <div id="resultScreen" class="hidden">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 style="font-size:35px">CHALLENGE COMPLETE!</h2>
+      <div style="color:#aabbd2">Your final Christmas score</div>
+      <div class="big-score" id="finalScore">0</div>
+      <div style="color:#ffd76b;font-weight:800" id="rank"></div>
+
+      <div class="result-grid">
+        <div class="result-box"><strong id="correctCount">0</strong><small>Correct answers</small></div>
+        <div class="result-box"><strong id="finalAccuracy">0%</strong><small>Accuracy</small></div>
+        <div class="result-box"><strong id="finalBest">0</strong><small>Best streak</small></div>
+        <div class="result-box"><strong id="totalTime">0s</strong><small>Total time</small></div>
+      </div>
+
+      <p style="color:#aabbd2">The Christmas leaderboard awaits its next champion...</p>
+      <button class="start-button" onclick="startQuiz()">🔄 PLAY AGAIN</button>
+    </div>
+
+  </div>
+
+  <div style="text-align:center;color:#667b98;font-size:12px;margin-top:25px">
+    NEXUS CHRISTMAS EDITION · MADE FOR THE FESTIVE SEASON 🎄
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    q:"Which country is widely credited with starting the modern Christmas tree tradition?",
+    a:["Germany","France","Italy","Canada"],c:0,d:"EASY"
+  },
+  {
+    q:"What is the name of the reindeer with the famous red nose?",
+    a:["Dasher","Comet","Rudolph","Blitzen"],c:2,d:"EASY"
+  },
+  {
+    q:"How many ghosts visit Scrooge in A Christmas Carol, including Jacob Marley?",
+    a:["Three","Four","Five","Six"],c:1,d:"EASY"
+  },
+  {
+    q:"Which plant is traditionally associated with kissing at Christmas?",
+    a:["Holly","Ivy","Mistletoe","Poinsettia"],c:2,d:"EASY"
+  },
+  {
+    q:"In Home Alone, where are the McCallisters travelling when Kevin is left behind?",
+    a:["London","Paris","Rome","New York"],c:1,d:"EASY"
+  },
+  {
+    q:"What is traditionally hidden inside a British Christmas pudding?",
+    a:["A silver coin","A tiny bell","A gold ring","A wooden star"],c:0,d:"MEDIUM"
+  },
+  {
+    q:"Which Christmas song begins with the words 'You better watch out'?",
+    a:["Jingle Bells","Silent Night","Santa Claus Is Coming to Town","Winter Wonderland"],c:2,d:"MEDIUM"
+  },
+  {
+    q:"What is the name of the Grinch's dog?",
+    a:["Max","Buddy","Charlie","Baxter"],c:0,d:"MEDIUM"
+  },
+  {
+    q:"In which town was Jesus born, according to the Bible?",
+    a:["Nazareth","Jerusalem","Bethlehem","Jericho"],c:2,d:"MEDIUM"
+  },
+  {
+    q:"What is the traditional main ingredient of marzipan?",
+    a:["Hazelnuts","Almonds","Walnuts","Cashews"],c:1,d:"MEDIUM"
+  },
+  {
+    q:"Which country donates the Christmas tree displayed in London's Trafalgar Square?",
+    a:["Sweden","Norway","Denmark","Finland"],c:1,d:"MEDIUM"
+  },
+  {
+    q:"What is the name of the ballet featuring the Sugar Plum Fairy?",
+    a:["Swan Lake","Cinderella","The Nutcracker","Sleeping Beauty"],c:2,d:"MEDIUM"
+  },
+  {
+    q:"In 'The Twelve Days of Christmas', what gift is given on the fifth day?",
+    a:["Five golden rings","Five silver bells","Five calling birds","Five gold stars"],c:0,d:"HARD"
+  },
+  {
+    q:"Which Roman festival is often discussed in connection with the history of winter celebrations?",
+    a:["Lupercalia","Saturnalia","Floralia","Parilia"],c:1,d:"HARD"
+  },
+  {
+    q:"What is the name of the angel who tells Mary she will give birth to Jesus?",
+    a:["Michael","Raphael","Gabriel","Uriel"],c:2,d:"HARD"
+  },
+  {
+    q:"Which ocean surrounds Christmas Island in the Indian Ocean?",
+    a:["Atlantic","Pacific","Arctic","Indian"],c:3,d:"HARD"
+  },
+  {
+    q:"In what year was Charles Dickens' A Christmas Carol first published?",
+    a:["1837","1843","1851","1860"],c:1,d:"HARD"
+  },
+  {
+    q:"What is the Christian season of preparation before Christmas called?",
+    a:["Lent","Advent","Epiphany","Pentecost"],c:1,d:"HARD"
+  },
+  {
+    q:"Which composer wrote the music for the ballet The Nutcracker?",
+    a:["Mozart","Beethoven","Tchaikovsky","Chopin"],c:2,d:"HARD"
+  },
+  {
+    q:"Which Gospel contains the story of the wise men visiting Jesus?",
+    a:["Matthew","Mark","Luke","John"],c:0,d:"HARD"
+  }
+];
+
+let index=0, score=0, streak=0, best=0;
+let correct=0, totalTime=0, timerInterval;
+let seconds=15, answered=false, questionStart=0;
+
+function makeSnow(){
+  const snow=document.getElementById("snow");
+  for(let i=0;i<40;i++){
+    const flake=document.createElement("span");
+    flake.textContent="❄";
+    flake.style.left=Math.random()*100+"%";
+    flake.style.fontSize=(8+Math.random()*15)+"px";
+    flake.style.animationDuration=(6+Math.random()*12)+"s";
+    flake.style.animationDelay=(-Math.random()*15)+"s";
+    snow.appendChild(flake);
+  }
+}
+makeSnow();
+
+function startQuiz(){
+  clearInterval(timerInterval);
+  index=0;score=0;streak=0;best=0;correct=0;totalTime=0;
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+  loadQuestion();
+}
+
+function loadQuestion(){
+  answered=false;
+  seconds=15;
+  const q=questions[index];
+
+  document.getElementById("questionNumber").textContent=
+    `QUESTION ${index+1} / ${questions.length}`;
+  document.getElementById("question").textContent=q.q;
+  document.getElementById("difficulty").textContent=q.d+" CHALLENGE";
+  document.getElementById("progress").style.width=
+    (index/questions.length*100)+"%";
+
+  document.getElementById("answers").innerHTML="";
+  document.getElementById("feedback").style.display="none";
+  document.getElementById("nextButton").style.display="none";
+
+  q.a.forEach((answer,i)=>{
+    const button=document.createElement("button");
+    button.className="answer";
+    button.textContent=String.fromCharCode(65+i)+". "+answer;
+    button.onclick=()=>selectAnswer(i,button);
+    document.getElementById("answers").appendChild(button);
+  });
+
+  updateStats();
+  questionStart=Date.now();
+  updateTimer();
+
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    seconds--;
+    updateTimer();
+    if(seconds<=0){
+      selectAnswer(-1,null);
+    }
+  },1000);
+}
+
+function updateTimer(){
+  document.getElementById("timer").textContent=seconds;
+  document.getElementById("timer").style.color=
+    seconds<=5?"#ff4568":"#ffd76b";
+}
+
+function selectAnswer(choice,button){
+  if(answered)return;
+  answered=true;
+  clearInterval(timerInterval);
+
+  const elapsed=(Date.now()-questionStart)/1000;
+  totalTime+=elapsed;
+
+  const q=questions[index];
+  const buttons=document.querySelectorAll(".answer");
+  buttons.forEach(b=>b.disabled=true);
+
+  const isCorrect=choice===q.c;
+  let earned=0;
+
+  if(isCorrect){
+    correct++;
+    streak++;
+    best=Math.max(best,streak);
+
+    const speedPoints=Math.max(0,Math.ceil(seconds/15*100));
+    const streakBonus=Math.min(streak-1,5)*20;
+    earned=100+speedPoints+streakBonus;
+    score+=earned;
+
+    if(button)button.classList.add("correct");
+    document.getElementById("feedbackIcon").textContent="✓";
+    document.getElementById("feedbackIcon").style.color="#39f5a0";
+    document.getElementById("feedbackTitle").textContent="INCREDIBLE! CORRECT!";
+    document.getElementById("feedbackTitle").style.color="#39f5a0";
+    document.getElementById("feedbackDetail").textContent=
+      "Brilliant! The correct answer was "+q.a[q.c]+".";
+    document.getElementById("streakMessage").textContent=
+      streak>=3?"🔥 "+streak+" ANSWER STREAK! UNSTOPPABLE!":
+      "🔥 Streak: "+streak;
+  }else{
+    streak=0;
+    if(button)button.classList.add("wrong");
+    buttons[q.c].classList.add("correct");
+
+    document.getElementById("feedbackIcon").textContent="✕";
+    document.getElementById("feedbackIcon").style.color="#ff4568";
+    document.getElementById("feedbackTitle").textContent=
+      choice===-1?"TIME'S UP!":"NOT QUITE!";
+    document.getElementById("feedbackTitle").style.color="#ff4568";
+    document.getElementById("feedbackDetail").textContent=
+      "The correct answer was "+q.a[q.c]+".";
+    document.getElementById("streakMessage").textContent=
+      "Your streak has reset. Start a new one!";
+  }
+
+  document.getElementById("pointsEarned").textContent=
+    isCorrect?"+"+earned+" POINTS!":"0 POINTS";
+  document.getElementById("feedback").style.display="block";
+  document.getElementById("nextButton").style.display="block";
+  document.getElementById("nextButton").textContent=
+    index===questions.length-1?"SEE FINAL RESULTS 🏆":"NEXT QUESTION →";
+
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById("score").textContent=score.toLocaleString();
+  document.getElementById("streak").textContent=streak+" 🔥";
+  document.getElementById("best").textContent=best;
+  document.getElementById("accuracy").textContent=
+    "ACCURACY: "+(index===0&&correct===0?100:
+    Math.round(correct/Math.max(1,answered?index+1:index)*100))+"%";
+}
+
+function nextQuestion(){
+  index++;
+  if(index>=questions.length){
+    finishQuiz();
+  }else{
+    loadQuestion();
+  }
+}
+
+function finishQuiz(){
+  clearInterval(timerInterval);
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  const accuracy=Math.round(correct/questions.length*100);
+  let rank,icon;
+
+  if(accuracy>=90){rank="🎅 CHRISTMAS LEGEND";icon="👑";}
+  else if(accuracy>=75){rank="🏆 CHRISTMAS CHAMPION";icon="🥇";}
+  else if(accuracy>=50){rank="⭐ FESTIVE EXPERT";icon="🎄";}
+  else if(accuracy>=25){rank="🎁 CHRISTMAS APPRENTICE";icon="❄️";}
+  else{rank="☃️ FESTIVE BEGINNER";icon="🎅";}
+
+  document.getElementById("finalScore").textContent=
+    score.toLocaleString();
+  document.getElementById("rank").textContent=rank;
+  document.getElementById("resultIcon").textContent=icon;
+  document.getElementById("correctCount").textContent=
+    correct+"/"+questions.length;
+  document.getElementById("finalAccuracy").textContent=accuracy+"%";
+  document.getElementById("finalBest").textContent=best;
+  document.getElementById("totalTime").textContent=
+    Math.round(totalTime)+"s";
+}
+</script>
+</body>
+</html>
